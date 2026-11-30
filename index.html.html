@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Henning</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: rgba(20, 27, 41, 0.85);
+      --surface-solid: #141b29;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3f6fc;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.45);
+      --danger: #ef4444;
+      --danger-glow: rgba(239, 68, 68, 0.45);
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      position: relative;
+    }
+
+    /* Top Header */
+    .header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+      background: linear-gradient(to bottom, rgba(11, 15, 23, 0.85), transparent);
+      pointer-events: none;
+    }
+
+    .header > * {
+      pointer-events: auto;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .avatar-header-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .status-sep {
+      color: var(--text-muted);
+    }
+
+    #statusText {
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .status-dot.idle { background: var(--success); }
+    .status-dot.listening { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+    .status-dot.thinking { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+    .status-dot.speaking { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Avatar Stage */
+    .avatar-stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 38%, #1a243a 0%, #0b0f17 75%);
+    }
+
+    #avatarVideo, #avatarMjpeg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    /* Animated Portrait Avatar (Test Picture Mode) */
+    .avatar-portrait-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 14vh;
+      z-index: 2;
+    }
+
+    .avatar-frame {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      padding: 5px;
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.7), rgba(59, 130, 246, 0.2));
+      box-shadow: 0 0 40px rgba(59, 130, 246, 0.25);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+      animation: breathe 4s ease-in-out infinite;
+    }
+
+    .avatar-frame img,
+    .avatar-frame svg {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #141b29;
+    }
+
+    .avatar-name-tag {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .avatar-frame.listening {
+      background: linear-gradient(135deg, #fca5a5, #ef4444);
+      box-shadow: 0 0 55px var(--danger-glow);
+      animation: pulse-fast 1.2s ease-in-out infinite;
+    }
+
+    .avatar-frame.thinking {
+      background: linear-gradient(135deg, #fcd34d, #f59e0b);
+      box-shadow: 0 0 50px rgba(245, 158, 11, 0.45);
+      animation: pulse-fast 1.6s ease-in-out infinite;
+    }
+
+    .avatar-frame.speaking {
+      background: linear-gradient(135deg, #93c5fd, #3b82f6);
+      box-shadow: 0 0 65px rgba(96, 165, 250, 0.75);
+      animation: talk-bounce 0.65s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    @keyframes pulse-fast {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    @keyframes talk-bounce {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.05) translateY(-4px); }
+    }
+
+    /* Transcript / Chat Overlay */
+    .chat-overlay {
+      position: absolute;
+      bottom: 8px;
+      left: 12px;
+      right: 12px;
+      max-height: 34vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+      padding: 8px 4px;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 18%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%);
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.4;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(59, 130, 246, 0.85);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.interim {
+      align-self: flex-end;
+      background: rgba(59, 130, 246, 0.35);
+      border: 1px dashed rgba(96, 165, 250, 0.6);
+      font-style: italic;
+    }
+
+    /* Bottom Control Dock */
+    .controls {
+      z-index: 20;
+      background: var(--surface-solid);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 4px 6px 4px 14px;
+      min-height: 46px;
+    }
+
+    #textInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 16px;
+      resize: none;
+      max-height: 100px;
+      line-height: 1.35;
+      padding: 6px 0;
+      font-family: inherit;
+    }
+
+    #textInput::placeholder {
+      color: var(--text-muted);
+    }
+
+    .send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-left: 6px;
+      touch-action: manipulation;
+    }
+
+    .send-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .mic-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: #232d42;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      touch-action: manipulation;
+    }
+
+    .mic-btn.recording {
+      background: var(--danger);
+      color: white;
+      box-shadow: 0 0 0 6px var(--danger-glow);
+      animation: mic-pulse 1.2s infinite;
+    }
+
+    @keyframes mic-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--danger-glow); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0.15); }
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface-solid);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      border-top: 1px solid var(--border);
+      padding: 20px 18px max(24px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 85dvh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      margin: 0;
+      font-size: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field input, .field select {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .avatar-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-preview-thumb {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .secondary-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .save-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: rgba(239, 68, 68, 0.92);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      max-width: 90%;
+      text-align: center;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="status-pill">
+        <span id="statusDot" class="status-dot idle"></span>
+        <span class="avatar-header-name">Henning</span>
+        <span class="status-sep">·</span>
+        <span id="statusText">Ready</span>
+      </div>
+      <div class="header-actions">
+        <button id="muteBtn" class="icon-btn" title="Toggle Stream Audio" aria-label="Toggle Mute">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+        <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Avatar Video / Animation Stage -->
+    <main class="avatar-stage">
+      <video id="avatarVideo" autoplay playsinline></video>
+      <img id="avatarMjpeg" alt="Henning Stream" />
+
+      <!-- Test Picture / Portrait Avatar -->
+      <div id="avatarPortraitWrap" class="avatar-portrait-wrap">
+        <div id="avatarFrame" class="avatar-frame">
+          <!-- Inline SVG Portrait (always renders, even offline/iOS) -->
+          <svg id="defaultAvatarSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-label="Henning">
+            <defs>
+              <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1e3a8a"/>
+                <stop offset="100%" stop-color="#312e81"/>
+              </linearGradient>
+              <linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3b82f6"/>
+                <stop offset="100%" stop-color="#1d4ed8"/>
+              </linearGradient>
+            </defs>
+            <rect width="256" height="256" fill="url(#bg)"/>
+            <circle cx="128" cy="115" r="78" fill="#60a5fa" opacity="0.14"/>
+            <path d="M44 256 C44 196, 84 182, 128 182 C172 182, 212 196, 212 256 Z" fill="url(#shirt)"/>
+            <rect x="110" y="150" width="36" height="40" rx="14" fill="#f3c6a5"/>
+            <circle cx="76" cy="118" r="12" fill="#eab693"/>
+            <circle cx="180" cy="118" r="12" fill="#eab693"/>
+            <path d="M72 112 C72 60, 184 60, 184 112 L184 128 L72 128 Z" fill="#1e293b"/>
+            <rect x="80" y="68" width="96" height="102" rx="46" fill="#f8d2b4"/>
+            <path d="M78 100 C82 54, 174 52, 178 100 C162 78, 126 74, 102 84 C90 88, 82 94, 78 100 Z" fill="#0f172a"/>
+            <circle cx="106" cy="116" r="6" fill="#0f172a"/>
+            <circle cx="150" cy="116" r="6" fill="#0f172a"/>
+            <circle cx="108" cy="114" r="2" fill="#ffffff"/>
+            <circle cx="152" cy="114" r="2" fill="#ffffff"/>
+            <path d="M95 103 Q106 98 117 103" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M139 103 Q150 98 161 103" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M112 141 Q128 153 144 141" fill="none" stroke="#9a5b45" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <!-- Custom Photo / URL Image -->
+          <img id="avatarPortrait" alt="Henning" style="display:none;" />
+        </div>
+        <div class="avatar-name-tag">Henning</div>
+      </div>
+
+      <!-- Chat / Live Transcript Overlay -->
+      <div id="chatOverlay" class="chat-overlay"></div>
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="controls">
+      <div class="input-wrap">
+        <textarea id="textInput" rows="1" placeholder="Message Henning..."></textarea>
+        <button id="sendBtn" class="send-btn" aria-label="Send message">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+      <button id="micBtn" class="mic-btn" aria-label="Microphone">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+          <line x1="8" y1="23" x2="16" y2="23"></line>
+        </svg>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>
+        Connection Settings
+        <button id="closeSettingsBtn" class="icon-btn" style="width:32px;height:32px;">✕</button>
+      </h2>
+      <div class="field">
+        <label for="cfgApiUrl">Desktop Chat API Endpoint (POST)</label>
+        <input id="cfgApiUrl" type="url" placeholder="http://192.168.1.50:8000/api/chat" />
+      </div>
+      <div class="field">
+        <label for="cfgAudioUrl">Desktop Audio Upload Endpoint (Optional)</label>
+        <input id="cfgAudioUrl" type="url" placeholder="http://192.168.1.50:8000/api/audio" />
+      </div>
+      <div class="field">
+        <label for="cfgStreamType">Avatar Display Mode</label>
+        <select id="cfgStreamType">
+          <option value="portrait">Test Picture / Portrait (Animated)</option>
+          <option value="mjpeg">MJPEG Stream (&lt;img&gt;)</option>
+          <option value="video">Video / HLS / WebRTC (&lt;video&gt;)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Henning's Picture (for Test Picture Mode)</label>
+        <div class="avatar-upload-row">
+          <img id="cfgAvatarPreview" class="avatar-preview-thumb" alt="Preview" />
+          <label for="cfgAvatarFile" class="secondary-btn" style="text-transform:none;letter-spacing:0;color:var(--text);">
+            Choose Photo...
+          </label>
+          <input id="cfgAvatarFile" type="file" accept="image/*" style="display:none;" />
+          <button id="resetAvatarBtn" type="button" class="secondary-btn">Reset</button>
+        </div>
+        <input id="cfgAvatarUrl" type="url" placeholder="Or paste an image URL..." />
+      </div>
+      <div class="field">
+        <label for="cfgStreamUrl">Video / MJPEG Stream URL (if using Stream mode)</label>
+        <input id="cfgStreamUrl" type="url" placeholder="http://192.168.1.50:8000/video_feed" />
+      </div>
+      <div class="field">
+        <label for="cfgMicMode">Microphone Mode</label>
+        <select id="cfgMicMode">
+          <option value="webspeech">Browser Web Speech API (Text)</option>
+          <option value="mediarecorder">Record &amp; Upload Audio Blob</option>
+        </select>
+      </div>
+      <button id="saveSettingsBtn" class="save-btn">Save &amp; Apply</button>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_AVATAR_SVG = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1e3a8a"/>
+            <stop offset="100%" stop-color="#312e81"/>
+          </linearGradient>
+          <linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3b82f6"/>
+            <stop offset="100%" stop-color="#1d4ed8"/>
+          </linearGradient>
+        </defs>
+        <rect width="256" height="256" fill="url(#bg)"/>
+        <circle cx="128" cy="115" r="78" fill="#60a5fa" opacity="0.14"/>
+        <path d="M44 256 C44 196, 84 182, 128 182 C172 182, 212 196, 212 256 Z" fill="url(#shirt)"/>
+        <rect x="110" y="150" width="36" height="40" rx="14" fill="#f3c6a5"/>
+        <circle cx="76" cy="118" r="12" fill="#eab693"/>
+        <circle cx="180" cy="118" r="12" fill="#eab693"/>
+        <path d="M72 112 C72 60, 184 60, 184 112 L184 128 L72 128 Z" fill="#1e293b"/>
+        <rect x="80" y="68" width="96" height="102" rx="46" fill="#f8d2b4"/>
+        <path d="M78 100 C82 54, 174 52, 178 100 C162 78, 126 74, 102 84 C90 88, 82 94, 78 100 Z" fill="#0f172a"/>
+        <circle cx="106" cy="116" r="6" fill="#0f172a"/>
+        <circle cx="150" cy="116" r="6" fill="#0f172a"/>
+        <circle cx="108" cy="114" r="2" fill="#ffffff"/>
+        <circle cx="152" cy="114" r="2" fill="#ffffff"/>
+        <path d="M95 103 Q106 98 117 103" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M139 103 Q150 98 161 103" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M112 141 Q128 153 144 141" fill="none" stroke="#9a5b45" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    `)}`;
+
+    const DEFAULT_CONFIG = {
+      apiUrl: `${window.location.origin}/api/chat`,
+      audioUrl: `${window.location.origin}/api/audio`,
+      streamType: "portrait",
+      avatarImage: "",
+      streamUrl: "",
+      micMode: "webspeech"
+    };
+
+    let config = loadConfig();
+    let pendingAvatarImage = config.avatarImage;
+    let isMuted = false;
+    let isRecording = false;
+    let recognition = null;
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let audioChunks = [];
+    let interimEl = null;
+    const ttsAudio = new Audio();
+
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const avatarVideo = document.getElementById("avatarVideo");
+    const avatarMjpeg = document.getElementById("avatarMjpeg");
+    const avatarPortraitWrap = document.getElementById("avatarPortraitWrap");
+    const avatarFrame = document.getElementById("avatarFrame");
+    const defaultAvatarSvg = document.getElementById("defaultAvatarSvg");
+    const avatarPortrait = document.getElementById("avatarPortrait");
+    const chatOverlay = document.getElementById("chatOverlay");
+    const textInput = document.getElementById("textInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const micBtn = document.getElementById("micBtn");
+    const muteBtn = document.getElementById("muteBtn");
+    const toastEl = document.getElementById("toast");
+
+    const settingsModal = document.getElementById("settingsModal");
+    const settingsBtn = document.getElementById("settingsBtn");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+    const cfgAvatarFile = document.getElementById("cfgAvatarFile");
+    const cfgAvatarUrl = document.getElementById("cfgAvatarUrl");
+    const cfgAvatarPreview = document.getElementById("cfgAvatarPreview");
+    const resetAvatarBtn = document.getElementById("resetAvatarBtn");
+
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("avatar_mobile_cfg"));
+        return { ...DEFAULT_CONFIG, ...saved };
+      } catch {
+        return { ...DEFAULT_CONFIG };
+      }
+    }
+
+    function showToast(msg, duration = 4000) {
+      toastEl.textContent = msg;
+      toastEl.style.display = "block";
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => {
+        toastEl.style.display = "none";
+      }, duration);
+    }
+
+    function setAvatarState(state, label) {
+      statusDot.className = `status-dot ${state}`;
+      avatarFrame.className = `avatar-frame ${state}`;
+      statusText.textContent = label || state.charAt(0).toUpperCase() + state.slice(1);
+    }
+
+    function applyStreamConfig() {
+      avatarVideo.style.display = "none";
+      avatarMjpeg.style.display = "none";
+      avatarPortraitWrap.style.display = "none";
+      avatarVideo.src = "";
+      avatarMjpeg.src = "";
+
+      if (config.streamType === "mjpeg" && config.streamUrl) {
+        avatarMjpeg.src = config.streamUrl;
+        avatarMjpeg.style.display = "block";
+      } else if (config.streamType === "video" && config.streamUrl) {
+        avatarVideo.src = config.streamUrl;
+        avatarVideo.muted = isMuted;
+        avatarVideo.style.display = "block";
+        avatarVideo.play().catch(() => {});
+      } else {
+        avatarPortraitWrap.style.display = "flex";
+        if (config.avatarImage) {
+          avatarPortrait.src = config.avatarImage;
+          avatarPortrait.style.display = "block";
+          defaultAvatarSvg.style.display = "none";
+        } else {
+          avatarPortrait.style.display = "none";
+          defaultAvatarSvg.style.display = "block";
+        }
+      }
+    }
+
+    avatarPortrait.onerror = () => {
+      avatarPortrait.style.display = "none";
+      defaultAvatarSvg.style.display = "block";
+    };
+
+    function resizeImageToDataUrl(file, maxSize = 512) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.85));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function appendMessage(role, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      chatOverlay.appendChild(div);
+      chatOverlay.scrollTop = chatOverlay.scrollHeight;
+      return div;
+    }
+
+    async function sendTextRequest(message, source = "text") {
+      const trimmed = message.trim();
+      if (!trimmed) return;
+
+      appendMessage("user", trimmed);
+      setAvatarState("thinking", "Thinking...");
+
+      try {
+        const res = await fetch(config.apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: trimmed, source })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        handleApiResponse(data);
+      } catch (err) {
+        console.error(err);
+        showToast(`API Error: ${err.message}`);
+        setAvatarState("idle", "Ready");
+      }
+    }
+
+    function handleApiResponse(data) {
+      const replyText = data.reply || data.text || data.response;
+      if (replyText) {
+        appendMessage("assistant", replyText);
+      }
+
+      const audioSrc = data.audio_url || (data.audio_base64 ? `data:audio/mp3;base64,${data.audio_base64}` : null);
+      if (audioSrc && !isMuted) {
+        setAvatarState("speaking", "Speaking");
+        ttsAudio.src = audioSrc;
+        ttsAudio.onended = () => setAvatarState("idle", "Ready");
+        ttsAudio.onerror = () => setAvatarState("idle", "Ready");
+        ttsAudio.play().catch(() => setAvatarState("idle", "Ready"));
+      } else {
+        setAvatarState("idle", "Ready");
+      }
+    }
+
+    function startWebSpeech() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast("Web Speech API not supported here. Switch Mic Mode to Audio Upload in Settings.");
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = navigator.language || "en-US";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      let finalTranscript = "";
+
+      recognition.onstart = () => {
+        isRecording = true;
+        micBtn.classList.add("recording");
+        setAvatarState("listening", "Listening...");
+        interimEl = appendMessage("interim", "...");
+      };
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript;
+          } else {
+            interim += transcript;
+          }
+        }
+        if (interimEl) {
+          interimEl.textContent = finalTranscript || interim || "...";
+          chatOverlay.scrollTop = chatOverlay.scrollHeight;
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error !== "no-speech" && event.error !== "aborted") {
+          showToast(`Speech error: ${event.error}`);
+        }
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        micBtn.classList.remove("recording");
+        if (interimEl) {
+          interimEl.remove();
+          interimEl = null;
+        }
+        if (finalTranscript.trim()) {
+          sendTextRequest(finalTranscript, "speech");
+        } else {
+          setAvatarState("idle", "Ready");
+        }
+      };
+
+      recognition.start();
+    }
+
+    function stopWebSpeech() {
+      if (recognition) recognition.stop();
+    }
+
+    async function startAudioRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Mic blocked. Mobile browsers require HTTPS (or localhost) for audio recording.");
+        return;
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
+        mediaRecorder = new MediaRecorder(mediaStream, { mimeType });
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          mediaStream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(audioChunks, { type: mimeType });
+          await uploadAudioBlob(blob, mimeType);
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        micBtn.classList.add("recording");
+        setAvatarState("listening", "Recording...");
+      } catch (err) {
+        showToast(`Mic error: ${err.message}`);
+      }
+    }
+
+    function stopAudioRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+      isRecording = false;
+      micBtn.classList.remove("recording");
+    }
+
+    async function uploadAudioBlob(blob, mimeType) {
+      setAvatarState("thinking", "Processing audio...");
+      const ext = mimeType.includes("mp4") ? "m4a" : "webm";
+      const formData = new FormData();
+      formData.append("audio", blob, `voice.${ext}`);
+
+      try {
+        const res = await fetch(config.audioUrl, {
+          method: "POST",
+          body: formData
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.transcript) appendMessage("user", data.transcript);
+        handleApiResponse(data);
+      } catch (err) {
+        showToast(`Audio upload failed: ${err.message}`);
+        setAvatarState("idle", "Ready");
+      }
+    }
+
+    micBtn.addEventListener("click", () => {
+      if (ttsAudio.paused && !ttsAudio.src) {
+        ttsAudio.play().catch(() => {});
+      }
+
+      if (isRecording) {
+        config.micMode === "webspeech" ? stopWebSpeech() : stopAudioRecording();
+      } else {
+        config.micMode === "webspeech" ? startWebSpeech() : startAudioRecording();
+      }
+    });
+
+    sendBtn.addEventListener("click", () => {
+      const msg = textInput.value;
+      if (!msg.trim()) return;
+      textInput.value = "";
+      textInput.style.height = "auto";
+      sendTextRequest(msg, "text");
+    });
+
+    textInput.addEventListener("input", () => {
+      textInput.style.height = "auto";
+      textInput.style.height = `${Math.min(textInput.scrollHeight, 100)}px`;
+    });
+
+    textInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendBtn.click();
+      }
+    });
+
+    muteBtn.addEventListener("click", () => {
+      isMuted = !isMuted;
+      avatarVideo.muted = isMuted;
+      ttsAudio.muted = isMuted;
+      muteBtn.style.opacity = isMuted ? "0.5" : "1";
+    });
+
+    settingsBtn.addEventListener("click", () => {
+      document.getElementById("cfgApiUrl").value = config.apiUrl;
+      document.getElementById("cfgAudioUrl").value = config.audioUrl;
+      document.getElementById("cfgStreamType").value = config.streamType === "fallback" ? "portrait" : config.streamType;
+      document.getElementById("cfgStreamUrl").value = config.streamUrl;
+      document.getElementById("cfgMicMode").value = config.micMode;
+
+      pendingAvatarImage = config.avatarImage || "";
+      cfgAvatarUrl.value = pendingAvatarImage.startsWith("data:") ? "" : pendingAvatarImage;
+      cfgAvatarPreview.src = pendingAvatarImage || DEFAULT_AVATAR_SVG;
+
+      settingsModal.classList.add("open");
+    });
+
+    cfgAvatarFile.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        pendingAvatarImage = await resizeImageToDataUrl(file);
+        cfgAvatarPreview.src = pendingAvatarImage;
+        cfgAvatarUrl.value = "";
+      } catch {
+        showToast("Could not load selected image.");
+      }
+    });
+
+    cfgAvatarUrl.addEventListener("input", () => {
+      const val = cfgAvatarUrl.value.trim();
+      pendingAvatarImage = val;
+      cfgAvatarPreview.src = val || DEFAULT_AVATAR_SVG;
+    });
+
+    resetAvatarBtn.addEventListener("click", () => {
+      pendingAvatarImage = "";
+      cfgAvatarUrl.value = "";
+      cfgAvatarFile.value = "";
+      cfgAvatarPreview.src = DEFAULT_AVATAR_SVG;
+    });
+
+    closeSettingsBtn.addEventListener("click", () => settingsModal.classList.remove("open"));
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) settingsModal.classList.remove("open");
+    });
+
+    saveSettingsBtn.addEventListener("click", () => {
+      config = {
+        apiUrl: document.getElementById("cfgApiUrl").value.trim() || DEFAULT_CONFIG.apiUrl,
+        audioUrl: document.getElementById("cfgAudioUrl").value.trim() || DEFAULT_CONFIG.audioUrl,
+        streamType: document.getElementById("cfgStreamType").value,
+        avatarImage: pendingAvatarImage,
+        streamUrl: document.getElementById("cfgStreamUrl").value.trim(),
+        micMode: document.getElementById("cfgMicMode").value
+      };
+      try {
+        localStorage.setItem("avatar_mobile_cfg", JSON.stringify(config));
+      } catch {
+        showToast("Image too large to save permanently, applied for this session.");
+      }
+      applyStreamConfig();
+      settingsModal.classList.remove("open");
+      showToast("Settings saved", 2000);
+    });
+
+    applyStreamConfig();
+    if (!window.isSecureContext && location.hostname !== "localhost") {
+      showToast("Note: Browser mic access requires HTTPS on mobile LAN.", 6000);
+    }
+  </script>
+</body>
+</html>
