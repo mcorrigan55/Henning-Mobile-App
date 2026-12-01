@@ -1059,5 +1059,13 @@
       showToast("Note: Browser mic access requires HTTPS on mobile LAN.", 6000);
     }
   </script>
-</body>
+</body><script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("Henning PWA Ready"))
+      .catch(err => console.error("Service Worker Error:", err));
+  });
+}
+</script>
 </html>
