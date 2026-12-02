@@ -12,12 +12,12 @@
   {
     "src": "icon-192.png",
     "sizes": "411x411",
-    "type": "image/png"
+    "type": "image/png",
   },
   {
     "src": "icon-512.png",
     "sizes": "220x220",
-    "type": "image/png"
+    "type": "image/png",
   }
 ]
 
