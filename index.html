@@ -899,7 +899,7 @@
         if (finalTranscript.trim()) {
           sendTextRequest(finalTranscript, "speech");
         } else {
-          setAvatarState("idle", "Ready");
+          setAvatarState("idle", "Ready to Chat");
         }
       };
 
@@ -966,7 +966,7 @@
         handleApiResponse(data);
       } catch (err) {
         showToast(`Audio upload failed: ${err.message}`);
-        setAvatarState("idle", "Ready");
+        setAvatarState("idle", "Ready to Chat");
       }
     }
 
