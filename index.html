@@ -842,7 +842,7 @@
         ttsAudio.onerror = () => setAvatarState("idle", "Ready to Chat");
         ttsAudio.play().catch(() => setAvatarState("idle", "Ready to Chat"));
       } else {
-        setAvatarState("idle", "Ready");
+        setAvatarState("idle", "Ready to Chat");
       }
     }
 
