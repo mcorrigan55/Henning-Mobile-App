@@ -800,12 +800,22 @@
   div.className = `msg ${role}`;
   div.textContent = text;
 
-  div.addEventListener("contextmenu", (e) => {
-    e.preventDefault();
+  let pressTimer;
 
-    if (confirm("Delete this message?")) {
-      div.remove();
-    }
+  div.addEventListener("touchstart", () => {
+    pressTimer = setTimeout(() => {
+      if (confirm("Delete this message?")) {
+        div.remove();
+      }
+    }, 700);
+  });
+
+  div.addEventListener("touchend", () => {
+    clearTimeout(pressTimer);
+  });
+
+  div.addEventListener("touchmove", () => {
+    clearTimeout(pressTimer);
   });
 
   chatOverlay.appendChild(div);
