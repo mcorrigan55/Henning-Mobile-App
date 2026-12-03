@@ -838,9 +838,9 @@
       if (audioSrc && !isMuted) {
         setAvatarState("speaking", "Speaking");
         ttsAudio.src = audioSrc;
-        ttsAudio.onended = () => setAvatarState("idle", "Ready");
-        ttsAudio.onerror = () => setAvatarState("idle", "Ready");
-        ttsAudio.play().catch(() => setAvatarState("idle", "Ready"));
+        ttsAudio.onended = () => setAvatarState("idle", "Ready to Chat");
+        ttsAudio.onerror = () => setAvatarState("idle", "Ready to Chat");
+        ttsAudio.play().catch(() => setAvatarState("idle", "Ready to Chat"));
       } else {
         setAvatarState("idle", "Ready");
       }
