@@ -795,14 +795,24 @@
       });
     }
 
-    function appendMessage(role, text) {
-      const div = document.createElement("div");
-      div.className = `msg ${role}`;
-      div.textContent = text;
-      chatOverlay.appendChild(div);
-      chatOverlay.scrollTop = chatOverlay.scrollHeight;
-      return div;
+  function appendMessage(role, text) {
+  const div = document.createElement("div");
+  div.className = `msg ${role}`;
+  div.textContent = text;
+
+  div.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+
+    if (confirm("Delete this message?")) {
+      div.remove();
     }
+  });
+
+  chatOverlay.appendChild(div);
+  chatOverlay.scrollTop = chatOverlay.scrollHeight;
+
+  return div;
+}
 
     async function sendTextRequest(message, source = "text") {
       const trimmed = message.trim();
