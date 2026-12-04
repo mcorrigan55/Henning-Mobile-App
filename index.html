@@ -1008,11 +1008,19 @@
 
     await ttsAudio.play();
 
-  } catch (err) {
-    console.error(err);
+  catch (err) {
+    console.error("UPLOAD ERROR", err);
+
+    alert(
+      "ERROR:\n" +
+      err.message +
+      "\n\n" +
+      JSON.stringify(err, Object.getOwnPropertyNames(err), 2)
+    );
+
     showToast(`Audio upload failed: ${err.message}`);
     setAvatarState("idle", "Ready to Chat");
-  }
+}
 }
 
     micBtn.addEventListener("click", () => {
