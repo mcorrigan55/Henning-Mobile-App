@@ -941,6 +941,25 @@
 
       try {
         mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioContext = new AudioContext();
+
+const source = audioContext.createMediaStreamSource(mediaStream);
+
+analyser = audioContext.createAnalyser();
+analyser.fftSize = 512;
+
+source.connect(analyser);
+
+const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+silenceMonitor = setInterval(() => {
+  analyser.getByteFrequencyData(dataArray);
+
+  const volume =
+    dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+
+  console.log("Mic Level:", Math.round(volume));
+}, 250);
         const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
         mediaRecorder = new MediaRecorder(mediaStream, { mimeType });
         audioChunks = [];
