@@ -996,6 +996,7 @@
     ttsAudio.src = audioUrl;
 
     ttsAudio.onended = () => {
+      console.log("HENNING FINISHED SPEAKING");
   URL.revokeObjectURL(audioUrl);
 
   setAvatarState("idle", "Ready to Chat");
