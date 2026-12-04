@@ -996,9 +996,16 @@
     ttsAudio.src = audioUrl;
 
     ttsAudio.onended = () => {
-      URL.revokeObjectURL(audioUrl);
-      setAvatarState("idle", "Ready to Chat");
-    };
+  URL.revokeObjectURL(audioUrl);
+
+  setAvatarState("idle", "Ready to Chat");
+
+  setTimeout(() => {
+    if (!isRecording) {
+      startAudioRecording();
+    }
+  }, 500);
+};
 
     ttsAudio.onerror = () => {
       URL.revokeObjectURL(audioUrl);
