@@ -953,6 +953,7 @@ source.connect(analyser);
 const dataArray = new Uint8Array(analyser.frequencyBinCount);
 
 silenceMonitor = setInterval(() => {
+  console.log("MONITOR STARTED");
   analyser.getByteFrequencyData(dataArray);
 
   const volume =
