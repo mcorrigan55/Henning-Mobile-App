@@ -970,25 +970,50 @@
     }
 
     async function uploadAudioBlob(blob, mimeType) {
-      setAvatarState("thinking", "Processing audio...");
-      const ext = mimeType.includes("mp4") ? "m4a" : "webm";
-      const formData = new FormData();
-      formData.append("audio", blob, `voice.${ext}`);
+  setAvatarState("thinking", "Processing audio...");
 
-      try {
-        const res = await fetch(config.audioUrl, {
-          method: "POST",
-          body: formData
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (data.transcript) appendMessage("user", data.transcript);
-        handleApiResponse(data);
-      } catch (err) {
-        showToast(`Audio upload failed: ${err.message}`);
-        setAvatarState("idle", "Ready to Chat");
-      }
+  const ext = mimeType.includes("mp4") ? "m4a" : "webm";
+
+  const formData = new FormData();
+  formData.append("audio", blob, `voice.${ext}`);
+
+  try {
+    const res = await fetch(config.audioUrl, {
+      method: "POST",
+      body: formData
+    });
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
     }
+
+    // n8n returns output.mp3 directly
+    const audioBlob = await res.blob();
+    const audioUrl = URL.createObjectURL(audioBlob);
+
+    setAvatarState("speaking", "Speaking");
+
+    ttsAudio.src = audioUrl;
+
+    ttsAudio.onended = () => {
+      URL.revokeObjectURL(audioUrl);
+      setAvatarState("idle", "Ready to Chat");
+    };
+
+    ttsAudio.onerror = () => {
+      URL.revokeObjectURL(audioUrl);
+      setAvatarState("idle", "Ready to Chat");
+      showToast("Audio playback failed");
+    };
+
+    await ttsAudio.play();
+
+  } catch (err) {
+    console.error(err);
+    showToast(`Audio upload failed: ${err.message}`);
+    setAvatarState("idle", "Ready to Chat");
+  }
+}
 
     micBtn.addEventListener("click", () => {
       if (ttsAudio.paused && !ttsAudio.src) {
