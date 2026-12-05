@@ -952,20 +952,6 @@
           await uploadAudioBlob(blob, mimeType);
         };
 
-  const volume = Math.sqrt(sum / dataArray.length);
-          
-
-  if (volume < 0.02) {
-    if (!silenceStart) {
-      silenceStart = Date.now();
-    } else if (Date.now() - silenceStart > 2000) {
-      stopAudioRecording();
-      return;
-    }
-  } else {
-    silenceStart = null;
-  }
-
   requestAnimationFrame(checkSilence);
 }
         mediaRecorder.start();
