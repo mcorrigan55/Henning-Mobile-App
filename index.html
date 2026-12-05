@@ -988,6 +988,7 @@ let silenceStart = null;
   requestAnimationFrame(checkSilence);
 }
         mediaRecorder.start();
+        checkSilence();
         isRecording = true;
         micBtn.classList.add("recording");
         setAvatarState("listening", "Recording...");
