@@ -990,6 +990,7 @@ let silenceStart = null;
   requestAnimationFrame(checkSilence);
 }
         mediaRecorder.start();
+        alert("MediaRecorder Started");
         console.log("STARTING SILENCE DETECTOR");
         checkSilence();
         isRecording = true;
