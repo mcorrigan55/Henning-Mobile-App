@@ -1001,11 +1001,7 @@
 
   setAvatarState("idle", "Ready to Chat");
 
-  setTimeout(() => {
-    if (!isRecording) {
-      startAudioRecording();
-    }
-  }, 500);
+  // Auto-listen disabled for now
 };
 
     ttsAudio.onerror = () => {
