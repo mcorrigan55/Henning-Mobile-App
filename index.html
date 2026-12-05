@@ -972,6 +972,7 @@ let silenceStart = null;
   }
 
   const volume = Math.sqrt(sum / dataArray.length);
+          console.log("Mic level:", volume);
 
   if (volume < 0.02) {
     if (!silenceStart) {
