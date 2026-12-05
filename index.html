@@ -1030,7 +1030,7 @@
 }
 }
 
-    alert("MIC BUTTON PRESSED");
+    
     micBtn.addEventListener("click", () => {
       if (ttsAudio.paused && !ttsAudio.src) {
         ttsAudio.play().catch(() => {});
@@ -1039,6 +1039,9 @@
       if (isRecording) {
         config.micMode === "webspeech" ? stopWebSpeech() : stopAudioRecording();
       } else {
+        
+        alert("MIC BUTTON PRESSED");
+        
         config.micMode === "webspeech" ? startWebSpeech() : startAudioRecording();
       }
     });
