@@ -961,6 +961,7 @@ const dataArray = new Uint8Array(analyser.fftSize);
 
 let silenceStart = null;
         function checkSilence() {
+          console.log("CHECK SILENCE RUNNING");
   if (!isRecording) return;
 
   analyser.getByteTimeDomainData(dataArray);
@@ -989,6 +990,7 @@ let silenceStart = null;
   requestAnimationFrame(checkSilence);
 }
         mediaRecorder.start();
+        console.log("STARTING SILENCE DETECTOR");
         checkSilence();
         isRecording = true;
         micBtn.classList.add("recording");
