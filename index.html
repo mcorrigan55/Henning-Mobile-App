@@ -951,7 +951,15 @@
           const blob = new Blob(audioChunks, { type: mimeType });
           await uploadAudioBlob(blob, mimeType);
         };
+const audioContext = new AudioContext();
+const source = audioContext.createMediaStreamSource(mediaStream);
+const analyser = audioContext.createAnalyser();
 
+source.connect(analyser);
+
+const dataArray = new Uint8Array(analyser.fftSize);
+
+let silenceStart = null;
         mediaRecorder.start();
         isRecording = true;
         micBtn.classList.add("recording");
