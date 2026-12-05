@@ -951,6 +951,37 @@
           const blob = new Blob(audioChunks, { type: mimeType });
           await uploadAudioBlob(blob, mimeType);
         };
+        onst audioContext = new AudioContext();
+
+const source = audioContext.createMediaStreamSource(mediaStream);
+
+const analyser = audioContext.createAnalyser();
+
+source.connect(analyser);
+
+analyser.fftSize = 2048;
+
+const dataArray = new Uint8Array(analyser.fftSize);
+
+function monitorMicLevel() {
+
+  if (!isRecording) return;
+
+  analyser.getByteTimeDomainData(dataArray);
+
+  let sum = 0;
+
+  for (let i = 0; i < dataArray.length; i++) {
+    const value = (dataArray[i] - 128) / 128;
+    sum += value * value;
+  }
+
+  const volume = Math.sqrt(sum / dataArray.length);
+
+  console.log("Mic level:", volume.toFixed(4));
+
+  requestAnimationFrame(monitorMicLevel);
+}
         mediaRecorder.start();
         isRecording = true;
         micBtn.classList.add("recording");
