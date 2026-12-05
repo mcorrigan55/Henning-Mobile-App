@@ -983,6 +983,7 @@ function monitorMicLevel() {
   requestAnimationFrame(monitorMicLevel);
 }
         mediaRecorder.start();
+        monitorMicLevel();
         isRecording = true;
         micBtn.classList.add("recording");
         setAvatarState("listening", "Recording...");
