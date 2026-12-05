@@ -960,6 +960,33 @@ source.connect(analyser);
 const dataArray = new Uint8Array(analyser.fftSize);
 
 let silenceStart = null;
+        function checkSilence() {
+  if (!isRecording) return;
+
+  analyser.getByteTimeDomainData(dataArray);
+
+  let sum = 0;
+  for (let i = 0; i < dataArray.length; i++) {
+    const value = (dataArray[i] - 128) / 128;
+    sum += value * value;
+  }
+
+  const volume = Math.sqrt(sum / dataArray.length);
+
+  if (volume < 0.02) {
+    if (!silenceStart) {
+      silenceStart = Date.now();
+    } else if (Date.now() - silenceStart > 2000) {
+      console.log("Silence detected. Stopping recording.");
+      stopAudioRecording();
+      return;
+    }
+  } else {
+    silenceStart = null;
+  }
+
+  requestAnimationFrame(checkSilence);
+}
         mediaRecorder.start();
         isRecording = true;
         micBtn.classList.add("recording");
