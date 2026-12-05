@@ -881,7 +881,7 @@
       let finalTranscript = "";
 
       recognition.onstart = () => {
-        isRecording = true;
+        
         micBtn.classList.add("recording");
         setAvatarState("listening", "Listening...");
         interimEl = appendMessage("interim", "...");
@@ -990,6 +990,7 @@ let silenceStart = null;
   requestAnimationFrame(checkSilence);
 }
         mediaRecorder.start();
+        isRecording = true;
         alert("MediaRecorder Started");
         console.log("STARTING SILENCE DETECTOR");
         checkSilence();
