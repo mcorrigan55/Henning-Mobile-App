@@ -951,26 +951,6 @@
           const blob = new Blob(audioChunks, { type: mimeType });
           await uploadAudioBlob(blob, mimeType);
         };
-const audioContext = new AudioContext();
-const source = audioContext.createMediaStreamSource(mediaStream);
-const analyser = audioContext.createAnalyser();
-
-source.connect(analyser);
-
-const dataArray = new Uint8Array(analyser.fftSize);
-
-let silenceStart = null;
-        function checkSilence() {
-          console.log("CHECK SILENCE RUNNING");
-  if (!isRecording) return;
-
-  analyser.getByteTimeDomainData(dataArray);
-
-  let sum = 0;
-  for (let i = 0; i < dataArray.length; i++) {
-    const value = (dataArray[i] - 128) / 128;
-    sum += value * value;
-  }
 
   const volume = Math.sqrt(sum / dataArray.length);
           console.log("Mic level:", volume);
