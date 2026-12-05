@@ -952,6 +952,7 @@
           await uploadAudioBlob(blob, mimeType);
         };
         const audioContext = new AudioContext();
+        console.log("MIC TEST");
         mediaRecorder.start();
         isRecording = true;
         micBtn.classList.add("recording");
