@@ -987,6 +987,14 @@ const dataArray =
 } else {
 
   if (!speechDetected) {
+     if (Date.now() - idleStart > 30000) {
+
+    console.log("INACTIVITY TIMEOUT");
+
+    stopAudioRecording();
+
+    return;
+  }
     requestAnimationFrame(monitorSilence);
     return;
   }
