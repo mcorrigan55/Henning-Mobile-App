@@ -1001,24 +1001,6 @@ let silenceStart = null;
 
   requestAnimationFrame(monitorSilence);
 }
-
-    if (Date.now() - silenceStart > 2000) {
-
-      console.log("AUTO STOP RECORDING");
-
-      stopAudioRecording();
-
-      return;
-    }
-
-  } else {
-
-    silenceStart = null;
-
-  }
-
-  requestAnimationFrame(monitorSilence);
-}
         mediaRecorder.start();
         isRecording = true;
         monitorSilence();
