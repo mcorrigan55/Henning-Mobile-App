@@ -978,11 +978,7 @@ const dataArray =
   const volume =
     dataArray.reduce((a, b) => a + b, 0);
 
-  console.log("MIC LEVEL:", volume);
-
   if (volume > 50) {
-    
-    console.log("SPEECH DETECTED");
 
   speechDetected = true;
   silenceStart = null;
