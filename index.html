@@ -976,11 +976,10 @@ let silenceStart = null;
   const volume =
     dataArray.reduce((a, b) => a + b, 0);
 
-  if (volume < 200) {
+  console.log("MIC LEVEL:", volume);
 
-    if (!silenceStart) {
-      silenceStart = Date.now();
-    }
+  requestAnimationFrame(monitorSilence);
+}
 
     if (Date.now() - silenceStart > 2000) {
 
