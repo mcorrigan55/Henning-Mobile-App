@@ -953,9 +953,22 @@
           await uploadAudioBlob(blob, mimeType);
         };
         const audioContext = new AudioContext();
+               const source =
+  audioContext.createMediaStreamSource(mediaStream);
+
+const analyser =
+  audioContext.createAnalyser();
+
+source.connect(analyser);
+
+const dataArray =
+  new Uint8Array(analyser.frequencyBinCount);
+
+let silenceStart = null;
         console.log("MIC TEST");
         console.log("MIC STARTED");
         mediaRecorder.start();
+ 
         isRecording = true;
         micBtn.classList.add("recording");
         setAvatarState("listening", "Recording...");
