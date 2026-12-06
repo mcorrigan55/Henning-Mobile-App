@@ -967,6 +967,19 @@ const dataArray =
 let silenceStart = null;
         console.log("MIC TEST");
         console.log("MIC STARTED");
+        function monitorSilence() {
+
+  if (!isRecording) return;
+
+  analyser.getByteFrequencyData(dataArray);
+
+  const volume =
+    dataArray.reduce((a, b) => a + b, 0);
+
+  console.log("MIC LEVEL:", volume);
+
+  requestAnimationFrame(monitorSilence);
+}
         mediaRecorder.start();
  
         isRecording = true;
