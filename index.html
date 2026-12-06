@@ -969,7 +969,12 @@ let silenceStart = null;
         console.log("MIC STARTED");
         function monitorSilence() {
 
-  if (!isRecording) return;
+  console.log("MONITOR RUNNING");
+
+  if (!isRecording) {
+    console.log("NOT RECORDING");
+    return;
+  }
 
   analyser.getByteFrequencyData(dataArray);
 
