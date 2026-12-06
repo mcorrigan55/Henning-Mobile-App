@@ -999,12 +999,27 @@
     ttsAudio.src = audioUrl;
 
     ttsAudio.onended = () => {
-      console.log("HENNING FINISHED SPEAKING");
+  console.log("HENNING FINISHED SPEAKING");
+
   URL.revokeObjectURL(audioUrl);
 
   setAvatarState("idle", "Ready to Chat");
 
-  // Auto-listen disabled for now
+  if (continuousConversation) {
+
+    console.log("RESTARTING LISTENER");
+
+    setTimeout(() => {
+
+      if (config.micMode === "webspeech") {
+        startWebSpeech();
+      } else {
+        startAudioRecording();
+      }
+
+    }, 750);
+
+  }
 };
 
     ttsAudio.onerror = () => {
