@@ -965,6 +965,7 @@ const dataArray =
   new Uint8Array(analyser.frequencyBinCount);
 
 let silenceStart = null;
+        let speechDetected = false;
         console.log("MIC TEST");
         console.log("MIC STARTED");
         function monitorSilence() {
