@@ -285,14 +285,13 @@
 
     /* Bottom Control Dock */
     .controls {
-      z-index: 20;
-      background: var(--surface-solid);
-      border-top: 1px solid var(--border);
-      padding: 10px 12px max(12px, env(safe-area-inset-bottom));
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-    }
+  z-index: 20;
+  background: transparent;
+  border-top: none;
+  padding: 0 0 max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+}
 
     .input-wrap {
       flex: 1;
