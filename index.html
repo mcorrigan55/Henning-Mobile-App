@@ -691,6 +691,7 @@
     let audioChunks = [];
     let interimEl = null;
     let continuousConversation = true;
+    let inactivityTimeoutStop = false;
     const ttsAudio = new Audio();
 
     const statusDot = document.getElementById("statusDot");
