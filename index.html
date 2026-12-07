@@ -949,6 +949,12 @@
         };
 
         mediaRecorder.onstop = async () => {
+
+           if (inactivityTimeoutStop) {
+    inactivityTimeoutStop = false;
+    setAvatarState("idle", "Ready to Chat");
+    return;
+  }
           mediaStream.getTracks().forEach((t) => t.stop());
           const blob = new Blob(audioChunks, { type: mimeType });
           await uploadAudioBlob(blob, mimeType);
