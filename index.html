@@ -216,6 +216,7 @@
     .avatar-frame.speaking {
       background: linear-gradient(135deg, #93c5fd, #3b82f6);
       box-shadow: 0 0 65px rgba(96, 165, 250, 0.75);
+      animation: pulse-fast 0.8s ease-in-out infinite;
     }
 
     @keyframes breathe {
@@ -225,10 +226,10 @@
 
     @keyframes pulse-fast {
   0%, 100% {
-    box-shadow: 0 0 20px currentColor;
+    filter: brightness(1);
   }
   50% {
-    box-shadow: 0 0 60px currentColor;
+    filter: brightness(1.35);
   }
 }
 
