@@ -209,7 +209,20 @@
     .avatar-frame.thinking {
       background: linear-gradient(135deg, #fcd34d, #f59e0b);
       box-shadow: 0 0 50px rgba(245, 158, 11, 0.45);
-    }
+      animation: thinkingPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes thinkingPulse {
+      0% {
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.25);
+      }
+      50% {
+            box-shadow: 0 0 60px rgba(245, 158, 11, 0.6);
+      }
+      100% {
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.25);
+      }
+}
 
     .avatar-frame.speaking {
       background: linear-gradient(135deg, #93c5fd, #3b82f6);
