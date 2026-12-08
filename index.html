@@ -1198,11 +1198,11 @@ requestAnimationFrame(monitorSilence);
     });
 
     resetAvatarBtn.addEventListener("click", () => {
-      pendingAvatarImage = "";
-      cfgAvatarUrl.value = "";
-      cfgAvatarFile.value = "";
-      cfgAvatarPreview.src = DEFAULT_AVATAR_SVG;
-    });
+       pendingAvatarImage = "./henning-avatar.jpg";
+  cfgAvatarUrl.value = "./henning-avatar.jpg";
+  cfgAvatarFile.value = "";
+  cfgAvatarPreview.src = "./henning-avatar.jpg";
+});
 
     closeSettingsBtn.addEventListener("click", () => settingsModal.classList.remove("open"));
     settingsModal.addEventListener("click", (e) => {
