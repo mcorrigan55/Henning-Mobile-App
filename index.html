@@ -1098,7 +1098,7 @@ requestAnimationFrame(monitorSilence);
     const audioBlob = await res.blob();
     const audioUrl = URL.createObjectURL(audioBlob);
 
-    setAvatarState("speaking", "Speaking");
+    setAvatarState("speaking", "Talking with you...");
 
     ttsAudio.src = audioUrl;
 
