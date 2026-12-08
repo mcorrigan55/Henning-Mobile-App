@@ -1230,7 +1230,23 @@ requestAnimationFrame(monitorSilence);
       settingsModal.classList.remove("open");
       showToast("Settings saved", 2000);
     });
+function startBlinking() {
+  setInterval(() => {
 
+    if (!avatarPortrait.src.includes("henning-avatar.jpg")) {
+      return;
+    }
+
+    avatarPortrait.src = "./henning-avatar-blink.jpg";
+
+    setTimeout(() => {
+      avatarPortrait.src = "./henning-avatar.jpg";
+    }, 120);
+
+  }, 7000);
+}
+
+startBlinking();
     applyStreamConfig();
     if (!window.isSecureContext && location.hostname !== "localhost") {
       showToast("Note: Browser mic access requires HTTPS on mobile LAN.", 6000);
