@@ -1231,19 +1231,26 @@ requestAnimationFrame(monitorSilence);
       showToast("Settings saved", 2000);
     });
 function startBlinking() {
-  setInterval(() => {
 
-    if (!avatarPortrait.src.includes("henning-avatar.jpg")) {
-      return;
+  function blink() {
+
+    if (avatarPortrait.src.includes("henning-avatar.jpg")) {
+
+      avatarPortrait.src = "./henning-avatar-blink.jpg";
+
+      setTimeout(() => {
+        avatarPortrait.src = "./henning-avatar.jpg";
+      }, 220);
+
     }
 
-    avatarPortrait.src = "./henning-avatar-blink.jpg";
+    const nextBlink =
+      Math.floor(Math.random() * 5000) + 3000;
 
-    setTimeout(() => {
-      avatarPortrait.src = "./henning-avatar.jpg";
-    }, 260);
+    setTimeout(blink, nextBlink);
+  }
 
-  }, 5000);
+  blink();
 }
 
 startBlinking();
