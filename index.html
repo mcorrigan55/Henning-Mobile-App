@@ -723,25 +723,11 @@
 
   talkingAnimation = setInterval(() => {
 
-  speechAnalyser.getByteFrequencyData(
-    speechDataArray
-  );
+    talkingFrame = !talkingFrame;
 
-  const volume =
-    speechDataArray.reduce((a, b) => a + b, 0);
-
-  console.log(volume);
-
-  talkingFrame = !talkingFrame;
-
-  avatarPortrait.src =
-  volume > 2500
-    ? "./henning-avatar-talking.png"
-    : "./henning-avatar.jpg";
-
-}, 40);
-
-}
+avatarPortrait.src = talkingFrame
+  ? "./henning-avatar-talking.png"
+  : "./henning-avatar.jpg";
 
 function stopTalkingAnimation() {
 
