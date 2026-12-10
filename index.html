@@ -1117,11 +1117,16 @@ requestAnimationFrame(monitorSilence);
     const audioUrl = URL.createObjectURL(audioBlob);
 
     setAvatarState("speaking", "Speaking...");
+startTalkingAnimation();
+
+ttsAudio.src = audioUrl;
 
     ttsAudio.src = audioUrl;
 
     ttsAudio.onended = () => {
   console.log("HENNING FINISHED SPEAKING");
+
+      stopTalkingAnimation();
 
   URL.revokeObjectURL(audioUrl);
 
@@ -1145,6 +1150,7 @@ requestAnimationFrame(monitorSilence);
 };
 
     ttsAudio.onerror = () => {
+      stopTalkingAnimation();
       URL.revokeObjectURL(audioUrl);
       setAvatarState("idle", "Ready to Chat");
       showToast("Audio playback failed");
