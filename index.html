@@ -717,6 +717,30 @@
     const ttsAudio = new Audio();
     let talkingAnimation = null;
     let talkingFrame = false;
+    function startTalkingAnimation() {
+
+  if (talkingAnimation) return;
+
+  talkingAnimation = setInterval(() => {
+
+    talkingFrame = !talkingFrame;
+
+    avatarPortrait.src = talkingFrame
+      ? "./henning-avatar-talking.png"
+      : "./henning-avatar.jpg";
+
+  }, 180);
+
+}
+
+function stopTalkingAnimation() {
+
+  clearInterval(talkingAnimation);
+  talkingAnimation = null;
+  talkingFrame = false;
+
+  avatarPortrait.src = "./henning-avatar.jpg";
+}
 
     const statusDot = document.getElementById("statusDot");
     const statusText = document.getElementById("statusText");
