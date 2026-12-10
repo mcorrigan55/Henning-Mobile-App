@@ -715,6 +715,8 @@
     let continuousConversation = true;
     let inactivityTimeoutStop = false;
     const ttsAudio = new Audio();
+    let talkingAnimation = null;
+    let talkingFrame = false;
 
     const statusDot = document.getElementById("statusDot");
     const statusText = document.getElementById("statusText");
