@@ -760,7 +760,8 @@
 
   talkingFrame = !talkingFrame;
 
-  avatarPortrait.src = talkingFrame
+  avatarPortrait.src =
+  volume > 1000
     ? "./henning-avatar-talking.png"
     : "./henning-avatar.jpg";
 
