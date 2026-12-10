@@ -721,6 +721,29 @@
     let speechAnalyser = null;
     let speechDataArray = null;
     function startTalkingAnimation() {
+     
+  if (!speechAudioContext) {
+
+    speechAudioContext = new AudioContext();
+
+    const source =
+      speechAudioContext.createMediaElementSource(ttsAudio);
+
+    speechAnalyser =
+      speechAudioContext.createAnalyser();
+
+    speechAnalyser.fftSize = 256;
+
+    source.connect(speechAnalyser);
+    speechAnalyser.connect(
+      speechAudioContext.destination
+    );
+
+    speechDataArray =
+      new Uint8Array(
+        speechAnalyser.frequencyBinCount
+      );
+  }
 
   if (talkingAnimation) return;
 
