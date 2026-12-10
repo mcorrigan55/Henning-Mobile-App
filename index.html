@@ -749,13 +749,22 @@
 
   talkingAnimation = setInterval(() => {
 
-    talkingFrame = !talkingFrame;
+  speechAnalyser.getByteFrequencyData(
+    speechDataArray
+  );
 
-    avatarPortrait.src = talkingFrame
-      ? "./henning-avatar-talking.png"
-      : "./henning-avatar.jpg";
+  const volume =
+    speechDataArray.reduce((a, b) => a + b, 0);
 
-  }, 180);
+  console.log("TTS VOLUME:", volume);
+
+  talkingFrame = !talkingFrame;
+
+  avatarPortrait.src = talkingFrame
+    ? "./henning-avatar-talking.png"
+    : "./henning-avatar.jpg";
+
+}, 180);
 
 }
 
