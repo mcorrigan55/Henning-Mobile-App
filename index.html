@@ -719,15 +719,21 @@
     let talkingFrame = false;
     function startTalkingAnimation() {
 
+  function startTalkingAnimation() {
+
   if (talkingAnimation) return;
 
   talkingAnimation = setInterval(() => {
 
     talkingFrame = !talkingFrame;
 
-avatarPortrait.src = talkingFrame
-  ? "./henning-avatar-talking.png"
-  : "./henning-avatar.jpg";
+    avatarPortrait.src = talkingFrame
+      ? "./henning-avatar-talking.png"
+      : "./henning-avatar.jpg";
+
+  }, 180);
+
+}
 
 function stopTalkingAnimation() {
 
@@ -736,6 +742,7 @@ function stopTalkingAnimation() {
   talkingFrame = false;
 
   avatarPortrait.src = "./henning-avatar.jpg";
+
 }
 
     const statusDot = document.getElementById("statusDot");
